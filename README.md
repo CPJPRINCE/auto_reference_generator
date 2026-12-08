@@ -349,8 +349,6 @@ Auto_Reference_Generator [-h] [-v] [-p [PREFIX]] [-s [SUFFIX]]
                                     [-keym [{initialise,firstletters,from_json}]]
                                     [--keywords-retain-order]
                                     [--keywords-abbreviation-number [KEYWORDS_ABBREVIATION_NUMBER]]
-                                    [--physical-mode-input [PHYSICAL_MODE_INPUT]]
-                                    [--spreadsheet-to-sort [SPREADSHEET_TO_SORT]]
                                     [root]
 ```
 Auto Reference Generator for Digital Cataloguing
@@ -364,28 +362,28 @@ Optional arguments:
 Reference Options:
   Options for reference generation
 
-- `-p [PREFIX]`, `--prefix [PREFIX]`: Set a prefix to append onto generated references
-- `-s [SUFFIX]`, `--suffix [SUFFIX]`: Set a suffix to append onto generated references
+- `-p`, `--prefix [PREFIX]`: Set a prefix to append onto generated references
+- `-s`, `--suffix [SUFFIX]`: Set a suffix to append onto generated references
 - `--suffix-option [{file`, `dir`, `both}]`: Set whether to apply the suffix to files, folders or both when generating references
-- `-acc [{file`, `dir`, `both}]`, `--accession [{file`, `dir`, `both}]`: Sets the program to create an accession listing - IE a running number of the files.
-- `-accp [ACC_PREFIX]`, `--acc-prefix [ACC_PREFIX]`: Sets the Prefix for Accession Mode
-- `-l [LEVEL_LIMIT]`, `--level-limit [LEVEL_LIMIT]`: Set a level limit to generate references to
-- `-str [START_REF]`, `--start-ref [START_REF]`: Set the starting reference number. Won't affect sub-folders/files
-- `-dlm [DELIMITER]`, `--delimiter [DELIMITER]`: Set the delimiter to use between levels
+- `-acc`, `--accession [{file`, `dir`, `both}]`: Sets the program to create an accession listing - IE a running number of the files.
+- `-accp`, `--acc-prefix [ACC_PREFIX]`: Sets the Prefix for Accession Mode
+- `-l`, `--level-limit [LEVEL_LIMIT]`: Set a level limit to generate references to
+- `-str`, `--start-ref [START_REF]`: Set the starting reference number. Won't affect sub-folders/files
+- `-dlm`, `--delimiter [DELIMITER]`: Set the delimiter to use between levels
 - `--remove-empty`: Sets the Program to remove any Empty Directory and Log removals to a text file
 - `--disable-empty-export`: Sets the program to not export a log of removed empty directories, by default will export, this flag disables that
 - `-hid`, `--hidden`: Set to include hidden files/folders in the listing
 - `--sort-by [{folders_first`, `alphabetical}]`: Set the sorting method, 'folders_first' sorts folders first then files alphabetically; 'alphabetically' sorts alphabetically (ignoring folder distinction)
-- `-fx [{MD5`, `SHA-1`, `SHA1`, `SHA-256} ...]`, `--fixity [{MD5`, `SHA-1`, `SHA1`, `SHA-256} ...]`: Set to generate fixities, specify Algorithm to use (default SHA-1)
+- `-fx`, `--fixity [{MD5`, `SHA-1`, `SHA1`, `SHA-256} ...]`: Set to generate fixities, specify Algorithm to use (default SHA-1)
 - `--max-workers [MAX_WORKERS]`: Set the maximum number of worker threads to use for hash generation when using --fixity (default: 1)
 
 Output Options:
   Options for outputting the generated references
 
-- `-o [OUTPUT]`, `--output [OUTPUT]`: Set the output directory for the created spreadsheet
+- `-o`, `--output [OUTPUT]`: Set the output directory for the created spreadsheet
 - `--disable-meta-dir`: Set to disable creating a 'meta' file for spreadsheet; can be used in combination with output
 - `-skp`, `--skip`: Set to skip creating references, will generate a spreadsheet listing
-- `-fmt {xlsx`, `csv`, `json`, `ods`, `xml`, `dict}`, `--output-format {xlsx`, `csv`, `json`, `ods`, `xml`, `dict}`: Set to set output format. ***Note ods requires odfpy; xml requires lxml; dict requires pandas, please install as needed***
+- `-fmt`, `--output-format {xlsx`, `csv`, `json`, `ods`, `xml`, `dict}`: Set to set output format. ***Note ods requires odfpy; xml requires lxml; dict requires pandas, please install as needed***
 - `--options-file [OPTIONS_FILE]`: Set the options file to use, to override output column headers and other options
 - `--log-level [{DEBUG`, `INFO`, `WARNING`, `ERROR}]`: Set the logging level (default: WARNING)
 - `--log-file [LOG_FILE]`: Optional path to write logs to a file (default: stdout)
@@ -393,17 +391,11 @@ Output Options:
 Keyword Options:
   Options for using keywords in reference generation
 
-- `-key [KEYWORDS ...]`, `--keywords [KEYWORDS ...]`: Set to replace reference numbers with given Keywords for folders (only Folders atm). Can be a list of keywords or a JSON file mapping folder names to keywords.
+- `-key`, `--keywords [KEYWORDS ...]`: Set to replace reference numbers with given Keywords for folders (only Folders atm). Can be a list of keywords or a JSON file mapping folder names to keywords.
 - `--keywords-case-sensitivity`: Set to change case keyword matching sensitivity. By default keyword matching is insensitive
-- `-keym [{initialise`, `firstletters`, `from_json}]`, `--keywords-mode [{initialise`, `firstletters`, `from_json}]`: Set to alternate keyword mode: 'initialise' will use initials of words; 'firstletters' will use the first letters of the string; 'from_json' will use a JSON file mapping names to keywords
+- `-keym`, `--keywords-mode [{initialise`, `firstletters`, `from_json}]`: Set to alternate keyword mode: 'initialise' will use initials of words; 'firstletters' will use the first letters of the string; 'from_json' will use a JSON file mapping names to keywords
 - `--keywords-retain-order`: Set when using keywords to continue reference numbering. If not used keywords don't 'count' to reference numbering, e.g. if using initials 'Project Alpha' -> 'PA' then the next folder/file will be '1' not '2'
 - `--keywords-abbreviation-number [KEYWORDS_ABBREVIATION_NUMBER]`: Set to set the number of letters to abbreviate for 'firstletters' mode, does not impact 'initialise' mode.
-
-Physical Mode Options:
-  Options for using physical mode functionality
-
-- `--physical-mode-input [PHYSICAL_MODE_INPUT]`: Set to conduct an Auto Generation of a Specify a path to a Spreadsheet
-- `--spreadsheet-to-sort [SPREADSHEET_TO_SORT]`: Set to a path to a Spreadsheet containing an 'Archive_Reference' Column to sort the spreadsheet according to hierarchy
 <!-- argparse_to_md_end -->
 
 ## Troubleshooting

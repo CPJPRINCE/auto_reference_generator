@@ -95,7 +95,6 @@ class ReferenceGenerator():
         self.root = os.path.abspath(root)
         self.root_level = self.root.count(os.sep)
         self.root_path = os.path.dirname(self.root)
-        self.input_to_sort = input_to_sort
         self.output_path = output_path
         self.output_format = output_format
         self.prefix = prefix
@@ -566,4 +565,3 @@ class ReferenceGenerator():
             export_xml(df = self.df, output_filename = output_file)
         elif self.output_format == "dict":
             return export_dict(df = self.df)
-
