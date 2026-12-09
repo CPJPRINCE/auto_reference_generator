@@ -9,32 +9,37 @@ author: Christopher Prince
 license: Apache License 2.0"
 """
 
-from auto_reference_generator.common import define_output_file, \
-                                            keyword_replace, \
-                                            win_file_split, \
-                                            filter_win_hidden, \
-                                            path_check, \
-                                            running_time, \
-                                            win_256_check, \
-                                            export_csv, \
-                                            export_dict, \
-                                            export_json, \
-                                            export_list_txt, \
-                                            export_ods, \
-                                            export_xl, \
-                                            export_xml, \
-                                            suffix_addition, \
-                                            suffix_subtraction
-from auto_reference_generator.hash import HashGenerator
-import pandas as pd
-import os, configparser, logging
-from typing import Optional, Union, Dict
-from tqdm import tqdm
+import configparser
+import logging
+import os
+from collections.abc import Hashable
 from datetime import datetime
+from typing import Any
+
+
+import pandas as pd
+from tqdm import tqdm
+
+from auto_reference_generator.common import (
+    define_output_file,
+    export_csv,
+    export_dict,
+    export_json,
+    export_list_txt,
+    export_ods,
+    export_xl,
+    export_xml,
+    filter_win_hidden,
+    keyword_replace,
+    suffix_addition,
+    suffix_subtraction,
+    win_256_check,
+)
+from auto_reference_generator.hash import HashGenerator
 
 logger = logging.getLogger(__name__)
 
-class ReferenceGenerator():
+class ReferenceGenerator:
     """
     A Tool for generating archival references for any given directory for use by Digital Archivists.
     Will turn the hierarchy of a folder into and return the results as spreadsheet (or other output).
@@ -68,27 +73,27 @@ class ReferenceGenerator():
     def __init__(self,
                  root: str,
                  output_path: str = os.getcwd(),
-                 prefix: Optional[str] = None,
-                 suffix: Optional[str] = None,
-                 suffix_options: Optional[str] = 'file',
-                 level_limit: Optional[int] = None,
-                 accprefix: Optional[str] = None,
+                 prefix: str | None = None,
+                 suffix: str | None = None,
+                 suffix_options: str | None = 'file',
+                 level_limit: int | None = None,
+                 accprefix: str | None = None,
                  start_ref: int = 1,
-                 fixity: list[str] = [],
+                 fixity: list[str] | None = None,
                  empty_flag: bool = False,
                  empty_export_flag: bool = False,
                  skip_flag: bool = False,
-                 accession_flag: Optional[str] = None,
+                 accession_flag: str | None = None,
                  meta_dir_flag: bool = True,
                  hidden_flag: bool = False,
                  output_format: str = "xlsx",
                  delimiter: str = "/",
-                 keywords: Union[list,str,None] = None,
-                 keywords_mode: Optional[str] = None,
+                 keywords: list | str | None = None,
+                 keywords_mode: str | None = None,
                  keywords_retain_order: bool = False,
-                 keywords_case_sensitivity: Optional[bool] = True,
+                 keywords_case_sensitivity: bool | None = True,
                  sort_key = lambda x: (os.path.isfile(x), str.casefold(x)),
-                 keywords_abbreviation_number: Optional[int] = None,
+                 keywords_abbreviation_number: int | None = None,
                  options_file: str = os.path.join(os.path.dirname(__file__),'options','options.properties'),
                  max_workers: int = 1) -> None:
 
@@ -139,7 +144,8 @@ class ReferenceGenerator():
             options_file = os.path.join(os.path.dirname(__file__),'options','options.properties')
         self.parse_config(options_file=os.path.abspath(options_file))
 
-    def parse_config(self, options_file = os.path.join('options','options.properties')) -> None:
+    def parse_config(self, options_file: None | str = None) -> None:
+        options_file = options_file or os.path.join('options','options.properties')
         config = configparser.ConfigParser()
         read_config = config.read(options_file, encoding='utf-8')
         if not read_config:
@@ -238,7 +244,7 @@ class ReferenceGenerator():
             logger.exception(f'Failed to filter {directory}: {e}')
             raise
 
-    def parse_directory_dict(self, file_path: str, level: int, ref: Union[str,int], class_dict: Optional[dict] = None) -> dict:
+    def parse_directory_dict(self, file_path: str, level: int, ref: str | int, class_dict: dict[str, str | int | datetime] | None = None) -> dict:
         """
         Parses directory / file data into a dict which is then appended to a list
         """
@@ -272,8 +278,6 @@ class ReferenceGenerator():
                         self.ACCESSDATE_FIELD: datetime.fromtimestamp(file_stats.st_atime),
                         self.LEVEL_FIELD: level,
                         self.REF_SECTION: ref}
-            else:
-                class_dict = class_dict
             return class_dict
         except OSError as e:
             logger.exception(f'OS Error parsing dictionary {file_path}: {e}')
@@ -282,19 +286,19 @@ class ReferenceGenerator():
             logger.exception(f'Failed to parse {file_path}: {e}')
             raise
 
-    def generate_or_fetch_hashes(self, file_path: str, fixity: str, hash_map: Optional[Dict[str,str]] = None) -> Optional[str]:
+    def generate_or_fetch_hashes(self, file_path: str, fixity: str, hash_map: dict[str, dict[str,str]] | None = None) -> str | None:
         parse_path = win_256_check(file_path)
         if len(fixity) != 0 and not os.path.isdir(parse_path):
             if hash_map is not None and fixity in hash_map and parse_path in hash_map[fixity]:
-                hash = hash_map[fixity].get(parse_path)
-                logger.debug(f'Hash for {parse_path}: {hash} found in pre-generated hash map.')
-                return hash
+                hash_value = hash_map[fixity].get(parse_path)
+                logger.debug(f'Hash for {parse_path}: {hash_value} found in pre-generated hash map.')
+                return hash_value
             else:
-                hash = HashGenerator(fixity).hash_generator(parse_path)
-                logger.debug(f'Hash for {parse_path}: {hash} generated.')
-                return hash
+                hash_value = HashGenerator(fixity).hash_generator(parse_path)
+                logger.debug(f'Hash for {parse_path}: {hash_value} generated.')
+                return hash_value
 
-    def list_directories(self, directory: str, ref: Union[str,int] = 1) -> None:
+    def list_directories(self, directory: str, ref: str | int = 1) -> None:
         """
         Generates a list of directories. Also calculates level and a running reference number.
         """
@@ -302,8 +306,8 @@ class ReferenceGenerator():
         pref = None
         list_directory = self.filter_directories(directory, sort_key = self.sort_key)
         try:
-            if directory.startswith(u'\\\\?\\'):
-                level = directory.replace(u'\\\\?\\', "").count(os.sep) - self.root_level + 1
+            if directory.startswith('\\\\?\\'):
+                level = directory.replace('\\\\?\\', "").count(os.sep) - self.root_level + 1
             else:
                 level = directory.count(os.sep) - self.root_level + 1
             hash_map = None
@@ -339,8 +343,8 @@ class ReferenceGenerator():
                 # Hash Generation - Generates Hashes if fixity is set and file is not a directory, also accounts for multithreading hash generation.
                 if self.fixity and not os.path.isdir(file_path):
                     for algorithm in self.fixity:
-                        hash = self.generate_or_fetch_hashes(file_path, algorithm, hash_map=hash_map)
-                        record_dict.update({f"{self.HASH_FIELD}:{algorithm}": hash})
+                        hash_value = self.generate_or_fetch_hashes(file_path, algorithm, hash_map=hash_map)
+                        record_dict.update({f"{self.HASH_FIELD}:{algorithm}": hash_value})
                 self.record_list.append(record_dict)
                 # Suffix Removal for next reference increment
                 if self.suffix is not None:
@@ -415,7 +419,7 @@ class ReferenceGenerator():
             logger.exception(f"Error intialising reference loop {self.list_loop}: {e}")
             raise
 
-    def reference_loop(self, ref: str, parent: str, track: int, level: int, new_ref: Optional[str] = None, delimiter: str = "/") -> None:
+    def reference_loop(self, ref: str, parent: str, track: int, level: int, new_ref: str | None = None, delimiter: str = "/") -> None:
         """
         The Reference loop works upwards, running an "index lookup" against the parent folder until it reaches the top.
 
@@ -497,7 +501,7 @@ class ReferenceGenerator():
             logger.exception(f'Failed to iterate over references {ref}: {e}')
             raise
 
-    def accession_running_number(self, file_path: str, delimiter: str = "-") -> Union[int,str,None]:
+    def accession_running_number(self, file_path: str, delimiter: str = "-") -> int | str | None:
         """
         Generates a Running Number / Accession Code, can be set to 3 different "modes", counting Files, Directories or Both
         """
@@ -544,7 +548,7 @@ class ReferenceGenerator():
             logger.exception(f'Failed to generate accession running number for {file_path}: {e}')
             raise
 
-    def main(self) -> Optional[list]:
+    def main(self) -> list[dict[Hashable, Any]] | None:
         """
         Runs Program :)
         """

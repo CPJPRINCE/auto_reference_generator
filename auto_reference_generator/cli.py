@@ -1,8 +1,15 @@
-from auto_reference_generator.referenceGen import ReferenceGenerator
-import argparse, os, logging, inspect
+import argparse
+import inspect
+import logging
+import os
+
+
 from importlib import metadata
-from auto_reference_generator.common import running_time
 from datetime import datetime
+
+from auto_reference_generator.common import running_time
+from auto_reference_generator.referenceGen import ReferenceGenerator
+
 
 logger = logging.getLogger(__name__)
 

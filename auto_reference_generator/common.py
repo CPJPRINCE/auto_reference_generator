@@ -5,10 +5,16 @@ author: Christopher Prince
 license: Apache License 2.0"
 """
 
-import os, time, sys, stat, json, logging
-import pandas as pd
-from typing import Optional, Union, Literal
+import json
+import logging
+import os
+import stat
+import sys
+import time
 from datetime import datetime
+from typing import Literal
+
+import pandas as pd
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +25,7 @@ def path_check(path: str):
     else:
         os.makedirs(path)
 
-def define_output_file(output_path: str, output_name: str, meta_dir_name: str = 'meta', meta_dir_flag: Optional[bool] = True, output_suffix: Optional[str] = None, output_format: str = "xlsx"):
+def define_output_file(output_path: str, output_name: str, meta_dir_name: str = 'meta', meta_dir_flag: bool | None = True, output_suffix: str | None = None, output_format: str = "xlsx"):
     path_check(output_path)
     if meta_dir_flag:
         path_check(os.path.join(output_path,meta_dir_name))
@@ -38,7 +44,7 @@ def export_list_txt(txt_list: list, output_filename: str):
     try:
         with open(output_filename,'w') as writer:
             for line in txt_list:
-                writer.write(f"{line}\n")
+                writer.writelines(f"{line}\n")
         logger.info(f"Saved file to: {output_filename}")
     except PermissionError as e:
         logger.warning(f'File {e} failed to open; waiting 10 seconds to try again...')
@@ -140,7 +146,7 @@ def filter_win_hidden(path: str):
     except:
         return False
 
-def keyword_replace(keywords_list: Union[list, str], file_path: str, original_ref: str, keywords_mode: Optional[str] = "initialise", abbreviation_number: Optional[int] = None, keywords_case_sensitivity: Optional[bool] = False) -> str:
+def keyword_replace(keywords_list: list | str, file_path: str, original_ref: str, keywords_mode: str | None = "initialise", abbreviation_number: int | None = None, keywords_case_sensitivity: bool | None = False) -> str:
     file_name = win_file_split(file_path)
     if keywords_mode in ("initialise","firstletters"):
         if keywords_case_sensitivity is True:
@@ -185,7 +191,7 @@ def keyword_replace(keywords_list: Union[list, str], file_path: str, original_re
         logger.error(f"Invalid keyword mode chosen {keywords_mode}, choose from ['firstletters','initialise','from_json']")
         raise ValueError(f"Invalid keyword mode chosen {keywords_mode}, choose from ['firstletters','initialise','from_json']")
 
-def suffix_addition(file_path: str, ref: str, suffix: str, suffix_options: Optional[str] = 'file') -> str:
+def suffix_addition(file_path: str, ref: str, suffix: str, suffix_options: str | None = 'file') -> str:
     if suffix_options == 'file' and os.path.isfile(file_path):
         ref = str(ref) + str(suffix)
     elif suffix_options == 'dir' and os.path.isdir(file_path):
@@ -196,7 +202,7 @@ def suffix_addition(file_path: str, ref: str, suffix: str, suffix_options: Optio
         pass
     return ref
 
-def suffix_subtraction(file_path: str, ref: str, suffix: str, suffix_options: Optional[str] = 'file') -> str:
+def suffix_subtraction(file_path: str, ref: str, suffix: str, suffix_options: str | None = 'file') -> str:
     if suffix_options == 'file' and os.path.isfile(file_path):
         ref = str(ref).replace(str(suffix), "")
     elif suffix_options == 'dir' and os.path.isdir(file_path):
